@@ -27,6 +27,7 @@ const CLUSTER_SOURCE_ID = "dataset-points";
 const CLUSTERS_LAYER_ID = "dataset-clusters";
 const CLUSTER_COUNT_LAYER_ID = "dataset-cluster-count";
 const UNCLUSTERED_LAYER_ID = "dataset-unclustered";
+const UNCLUSTERED_ICON_ID = "dataset-marker-pin";
 const HOVER_HIGHLIGHT_SOURCE_ID = "dataset-hover-highlight";
 const HOVER_HIGHLIGHT_LAYER_ID = "dataset-hover-highlight-line";
 const SELECTION_HIGHLIGHT_SOURCE_ID = "dataset-selection-highlight";
@@ -392,7 +393,7 @@ const Map = forwardRef(function Map(
     mapInstanceRef.current = map;
     map.addControl(new NavigationControl({ showCompass: false }), "top-right");
 
-    map.on("load", () => {
+    map.on("load", async () => {
       const rasterBasemaps = config.basemaps;
       rasterBasemapKeysRef.current = rasterBasemaps.map((b) => b.key);
       rasterBasemaps.forEach((basemap) => {
@@ -495,16 +496,21 @@ const Map = forwardRef(function Map(
         },
         paint: { "text-color": "#000000" },
       });
+      const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+      const markerImage = await map.loadImage(`${basePath}/marker-icon-2x.png`);
+      if (!map.hasImage(UNCLUSTERED_ICON_ID)) {
+        map.addImage(UNCLUSTERED_ICON_ID, markerImage.data, { pixelRatio: 2 });
+      }
       map.addLayer({
         id: UNCLUSTERED_LAYER_ID,
-        type: "circle",
+        type: "symbol",
         source: CLUSTER_SOURCE_ID,
         filter: ["!", ["has", "point_count"]],
-        paint: {
-          "circle-color": getPrimaryColor(),
-          "circle-radius": 7,
-          "circle-stroke-width": 2,
-          "circle-stroke-color": "#ffffff",
+        layout: {
+          "icon-image": UNCLUSTERED_ICON_ID,
+          "icon-anchor": "bottom",
+          "icon-allow-overlap": true,
+          "icon-ignore-placement": true,
         },
       });
 
@@ -514,17 +520,15 @@ const Map = forwardRef(function Map(
         if (!feature) return;
         map
           .getSource(CLUSTER_SOURCE_ID)
-          .getClusterExpansionZoom(
-            feature.properties.cluster_id,
-            (err, zoom) => {
-              if (err) return;
-              map.easeTo({
-                center: feature.geometry.coordinates,
-                zoom,
-                duration: 500,
-              });
-            },
-          );
+          .getClusterExpansionZoom(feature.properties.cluster_id)
+          .then((zoom) => {
+            map.easeTo({
+              center: feature.geometry.coordinates,
+              zoom,
+              duration: 500,
+            });
+          })
+          .catch(() => {});
       });
       map.on("mouseenter", CLUSTERS_LAYER_ID, () => {
         map.getCanvas().style.cursor = "pointer";
@@ -566,7 +570,7 @@ const Map = forwardRef(function Map(
           popupRef.current = new Popup({
             closeButton: false,
             closeOnClick: false,
-            offset: 12,
+            offset: 42,
           });
         }
         popupRef.current
