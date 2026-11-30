@@ -562,7 +562,7 @@ const Map = forwardRef(function Map(
         }
 
         const currentLang = langRef.current;
-        const html = `<div style="width:200px">
+        const html = `<div style="width:200px;color:#1a1a1a">
           <strong>${escapeHtml(record.title_translated?.[currentLang])}</strong>
           <div style="font-size:11px">${escapeHtml(record.organization?.title_translated?.[currentLang])}</div>
         </div>`;
