@@ -98,7 +98,7 @@ export function DatasetDetails({ dataSetInfo, lang }) {
     >
       <DrawerItems className="flex h-full flex-grow flex-col overflow-y-auto px-4">
         <button
-          className="absolute top-0 right-0 z-10 p-1"
+          className="absolute top-0 right-4 z-10 p-1"
           onClick={closeDrawer}
           aria-label="Close Dataset Details"
           title="Close Dataset Details"
