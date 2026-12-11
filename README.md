@@ -1,6 +1,6 @@
 # CIOOS Catalogue Map Base
 
-Base Next.js application used to build CIOOS/OGSL catalogue maps: a searchable, filterable map of datasets pulled from a CKAN catalogue (Leaflet/MapLibre).
+Base Next.js application used to build CIOOS/OGSL catalogue maps: a searchable, filterable map of datasets pulled from a CKAN catalogue (MapLibre GL).
 
 This repo is used two ways:
 
