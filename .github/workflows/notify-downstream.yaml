@@ -1,0 +1,24 @@
+name: Notify downstream sites of base update
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        repo:
+          - OGSL-SLGO/ogsl-catalogue-map
+          - OGSL-SLGO/baseline-catalogue-map
+          - OGSL-SLGO/rqm-catalogue-map
+          - cioos-siooc/cioos-catalogue-map-template
+    steps:
+      - name: Dispatch base-updated event to ${{ matrix.repo }}
+        uses: peter-evans/repository-dispatch@v3
+        with:
+          token: ${{ secrets.GH_PAT }}
+          repository: ${{ matrix.repo }}
+          event-type: base-updated
